@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "confirmed",
   "device": "general",
   "checkedVersion": "v001",
   "sources": [
@@ -9,15 +9,15 @@
       "kind": "approved",
       "source": "webapp-kit/design.md",
       "section": "適用範圍與裝置優先順序",
-      "scope": "一般全裝置工具的共同起點",
-      "reason": "依實際用途確認輸入與支援範圍",
+      "scope": "極簡懷舊雙格落塊連鎖遊戲全裝置支援",
+      "reason": "支援手機單手/雙手觸控、橫向模式與桌機鍵盤操作",
       "version": "R219 r3"
     }
   ],
   "tasks": [
     {
       "id": "main",
-      "name": "完成一次主要操作",
+      "name": "移動與旋轉雙格落塊、落地觸發重力四連連鎖消除、切換休閒／街機／每日模式並分享挑戰",
       "sources": [
         "devices"
       ],
@@ -37,9 +37,9 @@
             "max": [1024, 1366]
           },
           "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "行動直向操作"
+          "minimum": "單屏可觸控左右移動、旋轉、落底並讀取分數與下一組",
+          "fallback": "保留完整盤面與按鈕操作",
+          "reason": "行動直向拇指操作"
         },
         {
           "id": "landscape",
@@ -56,9 +56,9 @@
             "max": [1366, 1024]
           },
           "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "旋轉後仍可完成操作"
+          "minimum": "橫向雙欄可操控落塊並完整呈現盤面與結算卡",
+          "fallback": "保留完整盤面與按鈕操作",
+          "reason": "手機橫置遊玩"
         },
         {
           "id": "desktop",
@@ -76,9 +76,9 @@
             "max": [1920, 1080]
           },
           "dpr": [1],
-          "minimum": "可用滑鼠或鍵盤操作",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "桌面與分割視窗"
+          "minimum": "雙欄單屏以鍵盤或滑鼠操作並查看即時連鎖與紀錄",
+          "fallback": "保留完整盤面與按鈕操作",
+          "reason": "桌面與分割視窗遊玩"
         }
       ]
     }

@@ -5,102 +5,474 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="twin-drop — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Twin Drop — a minimalist falling-pair chain puzzle with Zen, Arcade, and Daily modes.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="twin-drop">
-  <meta property="og:description" content="twin-drop — a simple offline counter for phones, tablets and desktops.">
-  <title>twin-drop</title>
+  <meta property="og:title" content="Twin Drop">
+  <meta property="og:description" content="Rotate falling pairs, stack under gravity, and trigger 4+ color chain clears. Minimalist, offline-ready.">
+  <title>Twin Drop</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #232a25;
+  --soft: #5c665f;
+  --accent: #2f5a47;
+  --accent-ink: #f8f7f2;
+  --line: #dfddd3;
+  --btn: #e8e6dc;
+  --board-frame: #1c2023;
+  --radius: 12px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body[data-theme="lcd"] {
+  --bg: #d9dfc9;
+  --surface: #e6ebd7;
+  --ink: #1e271b;
+  --soft: #43503d;
+  --accent: #222e1f;
+  --accent-ink: #d9dfc9;
+  --line: #b4bfa0;
+  --btn: #c8d1b5;
+  --board-frame: #9aa880;
+}
+
+* { box-sizing: border-box; }
 [hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
-@supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
-}
-@media (max-width: 600px) {
-  :root { --top-gap: 12px }
-}
-@media (max-height: 500px) {
-  :root { --top-gap: 28px }
-}
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+@supports (height: 1svh) { :root { --top-gap: clamp(20px, 3svh, 40px); } }
+@media (max-width: 600px) { :root { --top-gap: 8px; } }
+@media (max-height: 500px) { :root { --top-gap: 6px; } }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+html, body { margin: 0; padding: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink); }
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right, 0px))
+           max(12px, env(safe-area-inset-bottom, 0px))
+           max(14px, env(safe-area-inset-left, 0px));
+  display: flex;
+  justify-content: center;
+}
+
+.app-shell { width: min(100%, 56rem); min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.brand strong { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.meta-line { font-size: 0.82rem; color: var(--soft); white-space: nowrap; user-select: text; -webkit-user-select: text; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+button, select, #offline {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  border: 0;
+  border-radius: 10px;
+  background: var(--btn);
+  color: inherit;
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+button:active:not(:disabled) { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.icon-btn { width: 44px; height: 44px; padding: 0; font-weight: 700; }
+.pill-btn { height: 44px; padding: 0 12px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; min-width: 0; }
+.stage-col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+
+.mobile-hud {
+  display: none;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 5px 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mh-item, .mh-next { display: flex; flex-direction: column; min-width: 0; }
+.mh-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); line-height: 1.1; }
+.mh-item output { font-size: 1.04rem; font-weight: 700; line-height: 1.2; }
+.mh-pause { width: 44px; height: 44px; padding: 0; flex-shrink: 0; }
+
+.stage-wrap {
+  position: relative;
+  width: auto;
+  height: min(600px, calc(100dvh - 160px));
+  aspect-ratio: 1 / 2;
+  background: var(--board-frame);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#board { display: block; width: 100%; height: 100%; }
+
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(20, 24, 26, 0.56);
+}
+body[data-theme="lcd"] .stage-overlay { background: rgba(154, 168, 128, 0.78); }
+
+.overlay-card {
+  width: min(100%, 272px);
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.overlay-title { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.badge-new { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+.final-score { font-size: 2.2rem; font-weight: 800; line-height: 1.05; }
+.final-stats { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 0; border-block: 1px solid var(--line); }
+.final-stats div { display: flex; flex-direction: column; gap: 2px; }
+.final-stats span { font-size: 0.7rem; color: var(--soft); }
+.final-stats strong { font-size: 0.94rem; font-weight: 700; }
+.target-outcome { margin: 0; font-size: 0.84rem; font-weight: 700; color: var(--accent); }
+.overlay-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.primary-btn { width: 100%; min-height: 44px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.secondary-btn { width: 100%; min-height: 44px; background: var(--btn); color: var(--ink); font-weight: 600; }
+
+.touch-controls {
+  width: min(100%, 340px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.pad-btn { min-height: 50px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); padding: 0; }
+.pad-accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.side-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+
+.seg-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; }
+.seg-btn { min-height: 44px; padding: 6px 6px; background: transparent; font-size: 0.86rem; font-weight: 600; border-radius: 8px; }
+.seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+
+.seed-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 0.82rem; color: var(--soft); }
+.seed-row code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; color: var(--ink); }
+.challenge-banner { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: var(--bg); border-left: 3px solid var(--accent); display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.stat-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); }
+.stat-num { font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+.stat-sub { font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
+.chain-line { display: flex; align-items: center; gap: 6px; }
+.level-pill { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 0.74rem; font-weight: 700; }
+
+.action-card { display: flex; flex-direction: column; gap: 8px; }
+.action-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.share-btn { width: 100%; min-height: 44px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+.history-head { font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+.recent-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.recent-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; padding: 4px 0; border-top: 1px solid var(--line); }
+.recent-list li:first-child { border-top: 0; }
+.recent-tag { font-size: 0.72rem; color: var(--soft); text-transform: uppercase; }
+.recent-empty { margin: 4px 0 0; font-size: 0.82rem; color: var(--soft); }
+.desk-keys { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 0.76rem; color: var(--soft); }
+
+/* Dialog */
+dialog { color: var(--ink); width: min(92vw, 28rem); max-height: 86dvh; overflow: auto; border: 0; border-radius: 16px; background: var(--surface); padding: 20px; }
+dialog::backdrop { background: rgba(25, 32, 28, 0.45); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { margin: 0; font-size: 1.2rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; }
+p { margin-top: 0.25rem; }
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 0.75rem; }
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+#language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 100%; white-space: nowrap; }
+.how-to { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.how-to ul { margin: 0.35rem 0 0; padding-inline-start: 1.2rem; font-size: 0.9rem; line-height: 1.5; }
+.how-to li { margin-bottom: 0.35rem; }
+#offline { display: block; margin-top: 1rem; text-align: center; overflow-wrap: anywhere; }
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--btn); overflow-wrap: anywhere; margin-top: 0.75rem; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+footer { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 0.85rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--btn); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { display: block; opacity: 1; }
+
+/* Mobile Portrait (390x844) */
+@media (max-width: 859px) {
+  .app-shell { gap: 8px; }
+  .topbar { min-height: 44px; }
+  .brand strong { font-size: 1.05rem; }
+  .meta-line { font-size: 0.74rem; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mobile-hud { display: flex; }
+  .stage-wrap { height: min(50dvh, 420px); }
+  .touch-controls { width: 100%; }
+  .telemetry-card, .desk-keys, #pauseBtn { display: none; }
+  .side-panel { gap: 8px; }
+  .card { padding: 8px 10px; }
+  .action-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .action-row { display: contents; }
+}
+
+/* Mobile Landscape (844x390) */
+@media (max-height: 500px) and (min-width: 600px) {
+  body { padding-block: 4px; }
+  .app-shell { gap: 4px; }
+  .topbar { min-height: 44px; }
+  .workspace { grid-template-columns: minmax(0, 1fr) 290px; gap: 10px; align-items: stretch; }
+  .stage-col { gap: 6px; justify-content: center; }
+  .mobile-hud { display: none; }
+  .telemetry-card { display: block; }
+  .history-card, .seed-row { display: none; }
+  .stage-wrap { position: static; height: calc(100dvh - 108px); }
+  .stage-overlay { inset: 0; padding: 8px; border-radius: 12px; }
+  .overlay-card { width: min(100%, 340px); padding: 10px 14px; gap: 6px; }
+  .overlay-title { font-size: 1.15rem; }
+  .final-score { font-size: 1.65rem; }
+  .final-stats { padding: 4px 0; }
+  .pad-btn { min-height: 44px; }
+  .side-panel { gap: 6px; }
+  .card { padding: 7px 10px; }
+  .stat-grid { gap: 6px; }
+  .stat-num { font-size: 1.25rem; }
+  .stat-sub { font-size: 0.92rem; }
+  .action-card { display: flex; flex-direction: column; gap: 6px; }
+  .action-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #pauseBtn { display: inline-flex; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
-<body>
-  <main>
-    <header>
-      <strong dir="ltr">twin-drop</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+<body data-theme="geo">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">Twin Drop</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" type="button" class="pill-btn" aria-label="Switch visual theme">GEO</button>
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Toggle sound" aria-pressed="false">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
-  </main>
+
+    <main class="workspace">
+      <section class="stage-col" aria-label="Game board">
+        <div class="mobile-hud" aria-live="off">
+          <div class="mh-item">
+            <span class="mh-label" data-text="score">Score</span>
+            <output id="mScoreVal" class="num" dir="ltr">0</output>
+          </div>
+          <div class="mh-item">
+            <span class="mh-label" data-text="best">Best</span>
+            <output id="mBestVal" class="num" dir="ltr">0</output>
+          </div>
+          <div class="mh-next">
+            <span class="mh-label" data-text="nextPair">Next</span>
+            <canvas id="mNextCanvas" width="44" height="22" aria-label="Next pair"></canvas>
+          </div>
+          <button id="mPauseBtn" type="button" class="mh-pause" aria-label="Pause">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"></line>
+              <line x1="15" y1="5" x2="15" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="board" width="300" height="600" role="img" aria-label="Twin Drop 6 by 12 grid"></canvas>
+
+          <div id="stageOverlay" class="stage-overlay" hidden>
+            <div id="panelPaused" class="overlay-card" hidden>
+              <h2 class="overlay-title" data-text="paused">Paused</h2>
+              <div class="overlay-actions">
+                <button id="resumeBtn" type="button" class="primary-btn" data-text="resume">Resume</button>
+                <button id="overlayRestartBtn" type="button" class="secondary-btn" data-text="restart">Restart</button>
+              </div>
+            </div>
+
+            <div id="panelGameOver" class="overlay-card" hidden>
+              <span id="newBestBadge" class="badge-new" data-text="newBest" hidden>New Best</span>
+              <h2 class="overlay-title" data-text="gameOver">Stack Full</h2>
+              <output id="finalScoreVal" class="final-score num" dir="ltr">0</output>
+              <div class="final-stats">
+                <div><span data-text="maxChain">Max Chain</span><strong id="finalChainVal" class="num" dir="ltr">×1</strong></div>
+                <div><span data-text="cleared">Cleared</span><strong id="finalClearedVal" class="num" dir="ltr">0</strong></div>
+                <div><span data-text="level">Level</span><strong id="finalLevelVal" class="num" dir="ltr">1</strong></div>
+              </div>
+              <p id="targetOutcome" class="target-outcome" hidden></p>
+              <div class="overlay-actions">
+                <button id="retryBtn" type="button" class="primary-btn" data-text="playAgain">Play Again</button>
+                <button id="overlayShareBtn" type="button" class="secondary-btn" data-text="shareChallenge">Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-controls" dir="ltr">
+          <button id="btnLeft" type="button" class="pad-btn" aria-label="Move Left">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button id="btnRotate" type="button" class="pad-btn" aria-label="Rotate">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          </button>
+          <button id="btnDrop" type="button" class="pad-btn pad-accent" aria-label="Drop">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline><line x1="6" y1="19" x2="18" y2="19"></line></svg>
+          </button>
+          <button id="btnRight" type="button" class="pad-btn" aria-label="Move Right">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Stats and controls">
+        <div class="card mode-card">
+          <div class="seg-group" role="group" aria-label="Game mode">
+            <button id="modeZen" type="button" class="seg-btn active" aria-pressed="true" data-text="zen">Zen</button>
+            <button id="modeArcade" type="button" class="seg-btn" aria-pressed="false" data-text="arcade">Arcade</button>
+            <button id="modeDaily" type="button" class="seg-btn" aria-pressed="false" data-text="daily">Daily</button>
+          </div>
+          <div class="seed-row">
+            <span class="seed-label" data-text="seed">Seed</span>
+            <code id="seedTag" class="num" dir="ltr">-</code>
+          </div>
+          <div id="challengeBanner" class="challenge-banner" hidden>
+            <span data-text="challengeTarget">Target</span>
+            <strong id="challengeTargetVal" class="num" dir="ltr">0</strong>
+          </div>
+        </div>
+
+        <div class="card telemetry-card">
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <span class="stat-label" data-text="score">Score</span>
+              <output id="scoreVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="best">Best</span>
+              <output id="bestVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="nextPair">Next Pair</span>
+              <canvas id="nextCanvas" width="76" height="36" aria-label="Next pair preview"></canvas>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="maxChain">Chain</span>
+              <div class="chain-line">
+                <output id="chainVal" class="stat-sub num" dir="ltr">×1</output>
+                <span id="levelBadge" class="level-pill num" dir="ltr">LV 1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card action-card">
+          <div class="action-row">
+            <button id="pauseBtn" type="button" class="secondary-btn" data-text="pause">Pause</button>
+            <button id="restartBtn" type="button" class="secondary-btn" data-text="restart">Restart</button>
+          </div>
+          <button id="share" type="button" class="share-btn" data-text="shareChallenge">Share</button>
+        </div>
+
+        <div class="card history-card">
+          <div class="history-head">
+            <span data-text="recentRuns">Recent Runs</span>
+          </div>
+          <ul id="recentList" class="recent-list"></ul>
+          <p id="recentEmpty" class="recent-empty" data-text="noRunsYet">Complete a run to log local history.</p>
+          <p class="desk-keys" data-text="deskKeys">← → Move · ↑ Rotate · ↓ Soft · Space Drop · P Pause</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
@@ -108,7 +480,14 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <div class="how-to">
+      <h3 data-text="howToTitle">How to play</h3>
+      <ul>
+        <li data-text="ruleMove">Move and rotate each falling pair; both halves drop independently under gravity.</li>
+        <li data-text="ruleChain">Connect 4 or more matching blocks orthogonally to clear them and trigger gravity chains (×2, ×4, ×8…).</li>
+        <li data-text="ruleModes">Zen mode has no timer; Arcade and Daily modes speed up as you clear blocks.</li>
+      </ul>
+    </div>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -797,6 +1176,571 @@ const messages = {
   }
 };
 
+const gameMessages = {
+  "en": {
+    "appTitle": "Twin Drop",
+    "score": "Score",
+    "best": "Best",
+    "nextPair": "Next Pair",
+    "maxChain": "Max Chain",
+    "cleared": "Cleared",
+    "level": "Level",
+    "zen": "Zen",
+    "arcade": "Arcade",
+    "daily": "Daily",
+    "seed": "Seed",
+    "challengeTarget": "Target",
+    "pause": "Pause",
+    "paused": "Paused",
+    "resume": "Resume",
+    "restart": "Restart",
+    "playAgain": "Play Again",
+    "shareChallenge": "Share Challenge",
+    "gameOver": "Stack Full",
+    "newBest": "New Best",
+    "recentRuns": "Recent Runs",
+    "noRunsYet": "Complete a run to log local history.",
+    "deskKeys": "← → Move · ↑ Rotate · ↓ Soft · Space Drop · P Pause",
+    "howToTitle": "How to play",
+    "ruleMove": "Move and rotate each falling pair; both halves drop independently under gravity.",
+    "ruleChain": "Connect 4 or more matching blocks orthogonally to clear them and trigger gravity chains (×2, ×4, ×8…).",
+    "ruleModes": "Zen mode has no timer; Arcade and Daily modes speed up as you clear blocks.",
+    "targetBeaten": "Target beaten!",
+    "targetMissed": "Below target — try again"
+  },
+  "zh-TW": {
+    "appTitle": "雙生方塊",
+    "score": "分數",
+    "best": "最佳",
+    "nextPair": "下一組",
+    "maxChain": "最高連鎖",
+    "cleared": "消除數",
+    "level": "等級",
+    "zen": "休閒",
+    "arcade": "街機",
+    "daily": "每日",
+    "seed": "種子碼",
+    "challengeTarget": "挑戰目標",
+    "pause": "暫停",
+    "paused": "已暫停",
+    "resume": "繼續",
+    "restart": "重來",
+    "playAgain": "再玩一局",
+    "shareChallenge": "分享挑戰",
+    "gameOver": "堆疊已滿",
+    "newBest": "新紀錄",
+    "recentRuns": "近期紀錄",
+    "noRunsYet": "完成一局後會記錄於本機。",
+    "deskKeys": "← → 移動 · ↑ 旋轉 · ↓ 緩降 · Space 落到底 · P 暫停",
+    "howToTitle": "玩法說明",
+    "ruleMove": "左右移動並旋轉雙格落塊，落地後兩半會各自受重力滑到底部。",
+    "ruleChain": "上下左右相連 4 格以上同色同符號即消除，並觸發重力坍落連鎖（×2、×4、×8…）。",
+    "ruleModes": "休閒模式無倒數可慢慢佈局；街機與每日模式會隨消除量逐步加速。",
+    "targetBeaten": "成功超越挑戰目標！",
+    "targetMissed": "未達挑戰目標，再試一次"
+  },
+  "zh-CN": {
+    "appTitle": "双生方块",
+    "score": "分数",
+    "best": "最佳",
+    "nextPair": "下一组",
+    "maxChain": "最高连锁",
+    "cleared": "消除数",
+    "level": "等级",
+    "zen": "休闲",
+    "arcade": "街机",
+    "daily": "每日",
+    "seed": "种子码",
+    "challengeTarget": "挑战目标",
+    "pause": "暂停",
+    "paused": "已暂停",
+    "resume": "继续",
+    "restart": "重来",
+    "playAgain": "再来一局",
+    "shareChallenge": "分享挑战",
+    "gameOver": "堆叠已满",
+    "newBest": "新纪录",
+    "recentRuns": "近期记录",
+    "noRunsYet": "完成一局后将记录在本地。",
+    "deskKeys": "← → 移动 · ↑ 旋转 · ↓ 缓降 · Space 直落 · P 暂停",
+    "howToTitle": "玩法说明",
+    "ruleMove": "移动并旋转双格落块，落地后两半各自受重力下落。",
+    "ruleChain": "4 格以上同色相连接即消除，并触发重力连锁（×2、×4、×8…）。",
+    "ruleModes": "休闲模式无倒计时；街机与每日模式会随消除数逐步加速。",
+    "targetBeaten": "已超越挑战目标！",
+    "targetMissed": "未达挑战目标，再试一次"
+  },
+  "ja": {
+    "appTitle": "ツインドロップ",
+    "score": "スコア",
+    "best": "ベスト",
+    "nextPair": "次",
+    "maxChain": "最大連鎖",
+    "cleared": "消去数",
+    "level": "レベル",
+    "zen": "禅",
+    "arcade": "アーケード",
+    "daily": "デイリー",
+    "seed": "シード",
+    "challengeTarget": "目標スコア",
+    "pause": "一時停止",
+    "paused": "一時停止",
+    "resume": "再開",
+    "restart": "リスタート",
+    "playAgain": "もう一度",
+    "shareChallenge": "挑戦を共有",
+    "gameOver": "満杯",
+    "newBest": "自己ベスト",
+    "recentRuns": "最近の記録",
+    "noRunsYet": "プレイするとローカルに記録されます。",
+    "deskKeys": "← → 移動 · ↑ 回転 · ↓ 落下 · Space 即落下 · P 停止",
+    "howToTitle": "遊び方",
+    "ruleMove": "2連結ブロックを移動・回転させ、重力で積み上げます。",
+    "ruleChain": "同じブロックが上下左右に4つ以上繋がると消去し、連鎖倍率（×2, ×4, ×8…）が発生します。",
+    "ruleModes": "禅モードは時間制限なし。アーケードとデイリーは消去数で加速します。",
+    "targetBeaten": "目標達成！",
+    "targetMissed": "目標未達 — もう一度挑戦"
+  },
+  "ko": {
+    "appTitle": "트윈 드롭",
+    "score": "점수",
+    "best": "최고",
+    "nextPair": "다음",
+    "maxChain": "최대 연쇄",
+    "cleared": "제거",
+    "level": "레벨",
+    "zen": "여유",
+    "arcade": "아케이드",
+    "daily": "데일리",
+    "seed": "시드",
+    "challengeTarget": "목표 점수",
+    "pause": "일시정지",
+    "paused": "일시정지",
+    "resume": "계속",
+    "restart": "다시 시작",
+    "playAgain": "다시 플레이",
+    "shareChallenge": "도전 공유",
+    "gameOver": "가득 참",
+    "newBest": "신기록",
+    "recentRuns": "최근 기록",
+    "noRunsYet": "한 판을 마치면 로컬에 기록됩니다.",
+    "deskKeys": "← → 이동 · ↑ 회전 · ↓ 내리기 · Space 즉시 낙하 · P 정지",
+    "howToTitle": "플레이 방법",
+    "ruleMove": "2칸 쌍 블록을 이동·회전시켜 쌓으세요. 각 칸은 독립적으로 떨어집니다.",
+    "ruleChain": "같은 블록 4개 이상을 상하좌우로 연결해 제거하고 연쇄(×2, ×4, ×8…)를 노리세요.",
+    "ruleModes": "여유 모드는 시간 제한이 없으며 아케이드/데일리는 점점 빨라집니다.",
+    "targetBeaten": "목표 달성!",
+    "targetMissed": "목표 미달 — 다시 도전하세요"
+  },
+  "es": {
+    "appTitle": "Twin Drop",
+    "score": "Puntos",
+    "best": "Mejor",
+    "nextPair": "Siguiente",
+    "maxChain": "Cadena máx.",
+    "cleared": "Eliminados",
+    "level": "Nivel",
+    "zen": "Zen",
+    "arcade": "Arcade",
+    "daily": "Diario",
+    "seed": "Semilla",
+    "challengeTarget": "Objetivo",
+    "pause": "Pausa",
+    "paused": "Pausa",
+    "resume": "Reanudar",
+    "restart": "Reiniciar",
+    "playAgain": "Jugar otra vez",
+    "shareChallenge": "Compartir reto",
+    "gameOver": "Tablero lleno",
+    "newBest": "Nuevo récord",
+    "recentRuns": "Partidas recientes",
+    "noRunsYet": "Completa una partida para guardar historial local.",
+    "deskKeys": "← → Mover · ↑ Girar · ↓ Bajar · Espacio Soltar · P Pausa",
+    "howToTitle": "Cómo jugar",
+    "ruleMove": "Mueve y gira cada pareja; ambas mitades caen por gravedad.",
+    "ruleChain": "Conecta 4 o más bloques iguales para eliminarlos y encadenar multiplicadores.",
+    "ruleModes": "Zen no tiene reloj; Arcade y Diario aceleran al limpiar bloques.",
+    "targetBeaten": "¡Objetivo superado!",
+    "targetMissed": "Por debajo del objetivo — inténtalo de nuevo"
+  },
+  "pt": {
+    "appTitle": "Twin Drop",
+    "score": "Pontos",
+    "best": "Melhor",
+    "nextPair": "Próximo",
+    "maxChain": "Cadeia máx.",
+    "cleared": "Limpos",
+    "level": "Nível",
+    "zen": "Zen",
+    "arcade": "Arcade",
+    "daily": "Diário",
+    "seed": "Semente",
+    "challengeTarget": "Meta",
+    "pause": "Pausar",
+    "paused": "Pausado",
+    "resume": "Continuar",
+    "restart": "Reiniciar",
+    "playAgain": "Jogar de novo",
+    "shareChallenge": "Compartilhar desafio",
+    "gameOver": "Pilha cheia",
+    "newBest": "Novo recorde",
+    "recentRuns": "Partidas recentes",
+    "noRunsYet": "Conclua uma partida para salvar o histórico local.",
+    "deskKeys": "← → Mover · ↑ Girar · ↓ Descer · Espaço Cair · P Pausar",
+    "howToTitle": "Como jogar",
+    "ruleMove": "Mova e gire cada par; as duas metades caem independentemente.",
+    "ruleChain": "Conecte 4 ou mais blocos iguais para eliminar e gerar cadeias (×2, ×4, ×8…).",
+    "ruleModes": "Zen não tem tempo; Arcade e Diário aceleram conforme você limpa.",
+    "targetBeaten": "Meta superada!",
+    "targetMissed": "Abaixo da meta — tente novamente"
+  },
+  "fr": {
+    "appTitle": "Twin Drop",
+    "score": "Score",
+    "best": "Record",
+    "nextPair": "Suivant",
+    "maxChain": "Chaîne max",
+    "cleared": "Effacés",
+    "level": "Niveau",
+    "zen": "Zen",
+    "arcade": "Arcade",
+    "daily": "Quotidien",
+    "seed": "Graine",
+    "challengeTarget": "Objectif",
+    "pause": "Pause",
+    "paused": "En pause",
+    "resume": "Reprendre",
+    "restart": "Recommencer",
+    "playAgain": "Rejouer",
+    "shareChallenge": "Partager le défi",
+    "gameOver": "Grille pleine",
+    "newBest": "Nouveau record",
+    "recentRuns": "Parties récentes",
+    "noRunsYet": "Terminez une partie pour enregistrer l’historique local.",
+    "deskKeys": "← → Déplacer · ↑ Pivoter · ↓ Descendre · Espace Poser · P Pause",
+    "howToTitle": "Règles du jeu",
+    "ruleMove": "Déplacez et pivotez chaque paire ; chaque moitié tombe par gravité.",
+    "ruleChain": "Reliez 4 blocs identiques ou plus pour les effacer et enchaîner les combos.",
+    "ruleModes": "Le mode Zen est sans chrono ; Arcade et Quotidien accélèrent.",
+    "targetBeaten": "Objectif battu !",
+    "targetMissed": "Sous l’objectif — réessayez"
+  },
+  "de": {
+    "appTitle": "Twin Drop",
+    "score": "Punkte",
+    "best": "Bestwert",
+    "nextPair": "Nächstes",
+    "maxChain": "Max. Kette",
+    "cleared": "Gelöscht",
+    "level": "Stufe",
+    "zen": "Zen",
+    "arcade": "Arcade",
+    "daily": "Täglich",
+    "seed": "Seed",
+    "challengeTarget": "Ziel",
+    "pause": "Pause",
+    "paused": "Pausiert",
+    "resume": "Weiter",
+    "restart": "Neustart",
+    "playAgain": "Nochmal",
+    "shareChallenge": "Challenge teilen",
+    "gameOver": "Stapel voll",
+    "newBest": "Neuer Rekord",
+    "recentRuns": "Letzte Runden",
+    "noRunsYet": "Beende eine Runde für die lokale Historie.",
+    "deskKeys": "← → Bewegen · ↑ Drehen · ↓ Sanft · Leertaste Fallen · P Pause",
+    "howToTitle": "Spielanleitung",
+    "ruleMove": "Bewege und drehe jedes Blockpaar; beide Hälften fallen getrennt.",
+    "ruleChain": "Verbinde 4 oder mehr gleiche Blöcke für Kettenreaktionen (×2, ×4, ×8…).",
+    "ruleModes": "Zen ohne Zeitdruck; Arcade und Täglich werden schneller.",
+    "targetBeaten": "Ziel geschlagen!",
+    "targetMissed": "Unter dem Ziel — nochmal versuchen"
+  },
+  "it": {
+    "appTitle": "Twin Drop",
+    "score": "Punti",
+    "best": "Record",
+    "nextPair": "Prossimo",
+    "maxChain": "Catena max",
+    "cleared": "Rimossi",
+    "level": "Livello",
+    "zen": "Zen",
+    "arcade": "Arcade",
+    "daily": "Giornaliero",
+    "seed": "Seme",
+    "challengeTarget": "Obiettivo",
+    "pause": "Pausa",
+    "paused": "In pausa",
+    "resume": "Riprendi",
+    "restart": "Ricomincia",
+    "playAgain": "Gioca ancora",
+    "shareChallenge": "Condividi sfida",
+    "gameOver": "Griglia piena",
+    "newBest": "Nuovo record",
+    "recentRuns": "Partite recenti",
+    "noRunsYet": "Completa una partita per salvare lo storico locale.",
+    "deskKeys": "← → Muovi · ↑ Ruota · ↓ Giù · Spazio Lascia · P Pausa",
+    "howToTitle": "Come giocare",
+    "ruleMove": "Sposta e ruota ogni coppia; le due metà cadono separatamente.",
+    "ruleChain": "Collega 4 o più blocchi uguali per eliminarli e creare catene (×2, ×4, ×8…).",
+    "ruleModes": "Zen senza timer; Arcade e Giornaliero accelerano.",
+    "targetBeaten": "Obiettivo superato!",
+    "targetMissed": "Sotto l’obiettivo — riprova"
+  },
+  "ru": {
+    "appTitle": "Twin Drop",
+    "score": "Счёт",
+    "best": "Рекорд",
+    "nextPair": "Далее",
+    "maxChain": "Макс. цепь",
+    "cleared": "Убрано",
+    "level": "Уровень",
+    "zen": "Дзен",
+    "arcade": "Аркада",
+    "daily": "День",
+    "seed": "Сид",
+    "challengeTarget": "Цель",
+    "pause": "Пауза",
+    "paused": "Пауза",
+    "resume": "Продолжить",
+    "restart": "Заново",
+    "playAgain": "Ещё раз",
+    "shareChallenge": "Поделиться вызовом",
+    "gameOver": "Поле заполнено",
+    "newBest": "Новый рекорд",
+    "recentRuns": "Последние игры",
+    "noRunsYet": "Завершите партию для сохранения истории.",
+    "deskKeys": "← → Сдвиг · ↑ Поворот · ↓ Вниз · Пробел Сброс · P Пауза",
+    "howToTitle": "Как играть",
+    "ruleMove": "Двигайте и вращайте пары блоков; половинки падают под гравитацией.",
+    "ruleChain": "Соедините 4+ одинаковых блока для очистки и цепных реакций (×2, ×4, ×8…).",
+    "ruleModes": "Дзен без таймера; Аркада и Дневной ускоряются.",
+    "targetBeaten": "Цель побита!",
+    "targetMissed": "Ниже цели — попробуйте ещё"
+  },
+  "tr": {
+    "appTitle": "Twin Drop",
+    "score": "Puan",
+    "best": "En İyi",
+    "nextPair": "Sonraki",
+    "maxChain": "Maks Zincir",
+    "cleared": "Temizlenen",
+    "level": "Seviye",
+    "zen": "Zen",
+    "arcade": "Arcade",
+    "daily": "Günlük",
+    "seed": "Tohum",
+    "challengeTarget": "Hedef",
+    "pause": "Duraklat",
+    "paused": "Duraklatıldı",
+    "resume": "Devam Et",
+    "restart": "Yeniden",
+    "playAgain": "Tekrar Oyna",
+    "shareChallenge": "Meydan Oku",
+    "gameOver": "Alan Doldu",
+    "newBest": "Yeni Rekor",
+    "recentRuns": "Son Oyunlar",
+    "noRunsYet": "Yerel geçmiş için bir oyun tamamla.",
+    "deskKeys": "← → Taşı · ↑ Döndür · ↓ İndir · Boşluk Bırak · P Duraklat",
+    "howToTitle": "Nasıl oynanır",
+    "ruleMove": "İkili blokları taşıyıp döndür; her parça yerçekimiyle ayrı düşer.",
+    "ruleChain": "4 veya daha fazla eş bloğu birleştirip zincirleme temizlik yap (×2, ×4, ×8…).",
+    "ruleModes": "Zen süresizdir; Arcade ve Günlük mod giderek hızlanır.",
+    "targetBeaten": "Hedef geçildi!",
+    "targetMissed": "Hedefin altında — tekrar dene"
+  },
+  "ar": {
+    "appTitle": "Twin Drop",
+    "score": "النقاط",
+    "best": "الأفضل",
+    "nextPair": "التالي",
+    "maxChain": "أعلى سلسلة",
+    "cleared": "المزال",
+    "level": "المستوى",
+    "zen": "هادئ",
+    "arcade": "أركيد",
+    "daily": "يومي",
+    "seed": "البذرة",
+    "challengeTarget": "الهدف",
+    "pause": "إيقاف",
+    "paused": "متوقف",
+    "resume": "متابعة",
+    "restart": "إعادة",
+    "playAgain": "العب مجددًا",
+    "shareChallenge": "مشاركة التحدي",
+    "gameOver": "امتلأت الشبكة",
+    "newBest": "رقم جديد",
+    "recentRuns": "الجولات الأخيرة",
+    "noRunsYet": "أكمل جولة لحفظ السجل محليًا.",
+    "deskKeys": "← → تحريك · ↑ تدوير · ↓ نزول · مسافة إسقاط · P إيقاف",
+    "howToTitle": "طريقة اللعب",
+    "ruleMove": "حرّك ودوّر كل زوج ساقط؛ يسقط كل نصف بالجاذبية.",
+    "ruleChain": "صل 4 مربعات متطابقة أو أكثر لإزالتها وإطلاق سلاسل مضاعفة.",
+    "ruleModes": "الوضع الهادئ بلا مؤقت؛ الأركيد واليومي يتسارعان.",
+    "targetBeaten": "تم تجاوز الهدف!",
+    "targetMissed": "أقل من الهدف — حاول مجددًا"
+  },
+  "hi": {
+    "appTitle": "Twin Drop",
+    "score": "स्कोर",
+    "best": "सर्वश्रेष्ठ",
+    "nextPair": "अगला",
+    "maxChain": "अधिकतम चेन",
+    "cleared": "साफ़",
+    "level": "स्तर",
+    "zen": "ज़ेन",
+    "arcade": "आर्केड",
+    "daily": "दैनिक",
+    "seed": "सीड",
+    "challengeTarget": "लक्ष्य",
+    "pause": "रोकें",
+    "paused": "रुका हुआ",
+    "resume": "जारी रखें",
+    "restart": "फिर शुरू",
+    "playAgain": "फिर खेलें",
+    "shareChallenge": "चुनौती साझा करें",
+    "gameOver": "बोर्ड भर गया",
+    "newBest": "नया रिकॉर्ड",
+    "recentRuns": "हाल के खेल",
+    "noRunsYet": "स्थानीय इतिहास के लिए एक खेल पूरा करें।",
+    "deskKeys": "← → खिसकाएं · ↑ घुमाएं · ↓ नीचे · Space गिराएं · P रोकें",
+    "howToTitle": "कैसे खेलें",
+    "ruleMove": "गिरते जोड़े को खिसकाएं और घुमाएं; दोनों हिस्से गुरुत्वाकर्षण से नीचे गिरते हैं।",
+    "ruleChain": "4 या अधिक समान ब्लॉक जोड़कर हटाएं और चेन बोनस (×2, ×4, ×8…) पाएं।",
+    "ruleModes": "ज़ेन में टाइमर नहीं है; आर्केड और दैनिक धीरे-धीरे तेज़ होते हैं।",
+    "targetBeaten": "लक्ष्य पार हुआ!",
+    "targetMissed": "लक्ष्य से कम — फिर प्रयास करें"
+  },
+  "bn": {
+    "appTitle": "Twin Drop",
+    "score": "স্কোর",
+    "best": "সেরা",
+    "nextPair": "পরবর্তী",
+    "maxChain": "সর্বোচ্চ চেইন",
+    "cleared": "সাফ",
+    "level": "লেভেল",
+    "zen": "জেন",
+    "arcade": "আর্কেড",
+    "daily": "দৈনিক",
+    "seed": "সিড",
+    "challengeTarget": "লক্ষ্য",
+    "pause": "বিরতি",
+    "paused": "বিরতি",
+    "resume": "চালিয়ে যান",
+    "restart": "আবার শুরু",
+    "playAgain": "আবার খেলুন",
+    "shareChallenge": "চ্যালেঞ্জ শেয়ার",
+    "gameOver": "বোর্ড পূর্ণ",
+    "newBest": "নতুন রেকর্ড",
+    "recentRuns": "সাম্প্রতিক খেলা",
+    "noRunsYet": "স্থানীয় ইতিহাসের জন্য একটি খেলা শেষ করুন।",
+    "deskKeys": "← → সরান · ↑ ঘোরান · ↓ নিচে · Space ফেলুন · P বিরতি",
+    "howToTitle": "খেলার নিয়ম",
+    "ruleMove": "পড়ন্ত জোড়া সরান ও ঘোরান; দুটি অংশ আলাদাভাবে নিচে পড়ে।",
+    "ruleChain": "৪ বা তার বেশি একই ব্লক মিলিয়ে সাফ করুন এবং চেইন বোনাস পান।",
+    "ruleModes": "জেন মোডে টাইমার নেই; আর্কেড ও দৈনিক ধীরে ধীরে দ্রুত হয়।",
+    "targetBeaten": "লক্ষ্য অতিক্রম!",
+    "targetMissed": "লক্ষ্যের নিচে — আবার চেষ্টা করুন"
+  },
+  "id": {
+    "appTitle": "Twin Drop",
+    "score": "Skor",
+    "best": "Terbaik",
+    "nextPair": "Berikutnya",
+    "maxChain": "Rantai Maks",
+    "cleared": "Dihapus",
+    "level": "Level",
+    "zen": "Zen",
+    "arcade": "Arkade",
+    "daily": "Harian",
+    "seed": "Seed",
+    "challengeTarget": "Target",
+    "pause": "Jeda",
+    "paused": "Jeda",
+    "resume": "Lanjut",
+    "restart": "Ulang",
+    "playAgain": "Main Lagi",
+    "shareChallenge": "Bagikan Tantangan",
+    "gameOver": "Tumpukan Penuh",
+    "newBest": "Rekor Baru",
+    "recentRuns": "Riwayat Terbaru",
+    "noRunsYet": "Selesaikan satu permainan untuk mencatat riwayat lokal.",
+    "deskKeys": "← → Geser · ↑ Putar · ↓ Turun · Spasi Jatuhkan · P Jeda",
+    "howToTitle": "Cara bermain",
+    "ruleMove": "Geser dan putar pasangan blok; kedua bagian jatuh bebas oleh gravitasi.",
+    "ruleChain": "Hubungkan 4+ blok sama untuk menghapus dan memicu reaksi berantai (×2, ×4, ×8…).",
+    "ruleModes": "Mode Zen tanpa waktu; Arkade dan Harian makin cepat seiring level.",
+    "targetBeaten": "Target terlampaui!",
+    "targetMissed": "Belum mencapai target — coba lagi"
+  },
+  "vi": {
+    "appTitle": "Twin Drop",
+    "score": "Điểm",
+    "best": "Cao nhất",
+    "nextPair": "Tiếp theo",
+    "maxChain": "Chuỗi tối đa",
+    "cleared": "Đã xóa",
+    "level": "Cấp",
+    "zen": "Thư giãn",
+    "arcade": "Arcade",
+    "daily": "Hằng ngày",
+    "seed": "Hạt giống",
+    "challengeTarget": "Mục tiêu",
+    "pause": "Tạm dừng",
+    "paused": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "restart": "Chơi lại",
+    "playAgain": "Chơi lại",
+    "shareChallenge": "Chia sẻ thử thách",
+    "gameOver": "Đầy bảng",
+    "newBest": "Kỷ lục mới",
+    "recentRuns": "Lượt gần đây",
+    "noRunsYet": "Hoàn thành một lượt để lưu lịch sử cục bộ.",
+    "deskKeys": "← → Di chuyển · ↑ Xoay · ↓ Hạ · Space Thả nhanh · P Dừng",
+    "howToTitle": "Cách chơi",
+    "ruleMove": "Di chuyển và xoay cặp khối rơi; hai nửa rơi độc lập theo trọng lực.",
+    "ruleChain": "Nối từ 4 khối giống nhau trở lên để xóa và kích hoạt chuỗi nhân điểm.",
+    "ruleModes": "Chế độ Thư giãn không giới hạn thời gian; Arcade và Hằng ngày tăng tốc dần.",
+    "targetBeaten": "Đã vượt mục tiêu!",
+    "targetMissed": "Chưa đạt mục tiêu — thử lại"
+  },
+  "th": {
+    "appTitle": "Twin Drop",
+    "score": "คะแนน",
+    "best": "สูงสุด",
+    "nextPair": "ถัดไป",
+    "maxChain": "เชนสูงสุด",
+    "cleared": "ลบแล้ว",
+    "level": "ระดับ",
+    "zen": "เซน",
+    "arcade": "อาร์เคด",
+    "daily": "รายวัน",
+    "seed": "ซีด",
+    "challengeTarget": "เป้าหมาย",
+    "pause": "หยุด",
+    "paused": "หยุดชั่วคราว",
+    "resume": "เล่นต่อ",
+    "restart": "เริ่มใหม่",
+    "playAgain": "เล่นอีกครั้ง",
+    "shareChallenge": "แชร์คำท้า",
+    "gameOver": "เต็มกระดาน",
+    "newBest": "สถิติใหม่",
+    "recentRuns": "รอบล่าสุด",
+    "noRunsYet": "เล่นจบหนึ่งรอบเพื่อบันทึกประวัติในเครื่อง",
+    "deskKeys": "← → เลื่อน · ↑ หมุน · ↓ ลง · Space วางทันที · P หยุด",
+    "howToTitle": "วิธีเล่น",
+    "ruleMove": "เลื่อนและหมุนบล็อกคู่ที่ตกลงมา ทั้งสองซีกจะตกแยกกันตามแรงโน้มถ่วง",
+    "ruleChain": "เชื่อมบล็อกสีเดียวกัน 4 ชิ้นขึ้นไปเพื่อลบและสร้างคอมโบต่อเนื่อง (×2, ×4, ×8…)",
+    "ruleModes": "โหมดเซนไม่จับเวลา ส่วนอาร์เคดและรายวันจะเร็วขึ้นตามระดับ",
+    "targetBeaten": "ทำลายเป้าหมายแล้ว!",
+    "targetMissed": "ยังไม่ถึงเป้าหมาย — ลองอีกครั้ง"
+  }
+};
+
+for (const [lang, extra] of Object.entries(gameMessages)) {
+  if (messages[lang]) Object.assign(messages[lang], extra);
+}
+
 function matchLanguage(tag) {
   if (!tag) return;
   const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
@@ -818,90 +1762,846 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'twin-drop.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
-}
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+(function (root) {
+  const COLS = 6;
+  const ROWS = 12;
+  const TYPES = 4; // 1..4
+  const DIRS = [
+    { dc: 0, dr: -1 }, // 0: satellite above pivot
+    { dc: 1, dr: 0 },  // 1: right
+    { dc: 0, dr: 1 },  // 2: below
+    { dc: -1, dr: 0 }  // 3: left
+  ];
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const moreApps = el('moreApps');
-  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'twin-drop', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str ?? 'twin-drop');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h || 1;
   }
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+
+  function nextRand(rngState) {
+    let a = ((rngState >>> 0) + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return { nextState: a, value: ((t ^ (t >>> 14)) >>> 0) / 4294967296 };
   }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+
+  function todaySeed(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function drawPair(rngState) {
+    const r1 = nextRand(rngState);
+    const r2 = nextRand(r1.nextState);
+    return {
+      pair: [1 + Math.floor(r1.value * TYPES), 1 + Math.floor(r2.value * TYPES)],
+      rngState: r2.nextState
+    };
+  }
+
+  function getCells(piece) {
+    const d = DIRS[piece.rot];
+    return [
+      { c: piece.c, r: piece.r, t: piece.a },
+      { c: piece.c + d.dc, r: piece.r + d.dr, t: piece.b }
+    ];
+  }
+
+  function fits(grid, piece) {
+    const cells = getCells(piece);
+    for (const cell of cells) {
+      if (cell.c < 0 || cell.c >= COLS || cell.r >= ROWS) return false;
+      if (cell.r >= 0 && grid[cell.r * COLS + cell.c] !== 0) return false;
+    }
+    return true;
+  }
+
+  function createGame(options = {}) {
+    const mode = ['zen', 'arcade', 'daily'].includes(options.mode) ? options.mode : 'zen';
+    const seed = options.seed
+      ? String(options.seed)
+      : (mode === 'daily' ? todaySeed() : `T${Math.floor(Math.random() * 1e9).toString(36)}`);
+    let rngState = hashSeed(seed);
+    const first = drawPair(rngState);
+    rngState = first.rngState;
+    const second = drawPair(rngState);
+    rngState = second.rngState;
+
+    return {
+      mode,
+      seed,
+      targetScore: Number(options.targetScore) > 0 ? Math.floor(Number(options.targetScore)) : 0,
+      cols: COLS,
+      rows: ROWS,
+      grid: new Array(COLS * ROWS).fill(0),
+      rngState,
+      active: { c: 2, r: 1, rot: 0, a: first.pair[0], b: first.pair[1] },
+      nextPair: second.pair,
+      score: 0,
+      level: 1,
+      cleared: 0,
+      piecesDropped: 0,
+      lastChain: 0,
+      maxChain: 0,
+      dropTimer: 0,
+      status: 'playing', // 'playing' | 'paused' | 'gameover'
+      lastClearCells: []
+    };
+  }
+
+  function moveHorizontal(state, dc) {
+    if (state.status !== 'playing' || !state.active) return false;
+    const cand = { ...state.active, c: state.active.c + dc };
+    if (!fits(state.grid, cand)) return false;
+    state.active = cand;
+    return true;
+  }
+
+  function rotate(state, dir = 1) {
+    if (state.status !== 'playing' || !state.active) return false;
+    const nextRot = (state.active.rot + dir + 4) % 4;
+    // Try in-place, then wall-kicks left, right, up
+    const kicks = [
+      { dc: 0, dr: 0 },
+      { dc: -1, dr: 0 },
+      { dc: 1, dr: 0 },
+      { dc: 0, dr: -1 }
+    ];
+    for (const k of kicks) {
+      const cand = { ...state.active, c: state.active.c + k.dc, r: state.active.r + k.dr, rot: nextRot };
+      if (fits(state.grid, cand)) {
+        state.active = cand;
+        return true;
       }
     }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    return false;
+  }
+
+  function applyColumnGravity(grid) {
+    let moved = false;
+    for (let c = 0; c < COLS; c++) {
+      let writeR = ROWS - 1;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        const v = grid[r * COLS + c];
+        if (v !== 0) {
+          if (writeR !== r) {
+            grid[writeR * COLS + c] = v;
+            grid[r * COLS + c] = 0;
+            moved = true;
+          }
+          writeR--;
+        }
+      }
+    }
+    return moved;
+  }
+
+  function findMatches(grid) {
+    const visited = new Uint8Array(COLS * ROWS);
+    const toClear = [];
+    const groups = [];
+    const offsets = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+    for (let i = 0; i < grid.length; i++) {
+      const color = grid[i];
+      if (color === 0 || visited[i]) continue;
+      const queue = [i];
+      visited[i] = 1;
+      const comp = [];
+      while (queue.length) {
+        const cur = queue.pop();
+        comp.push(cur);
+        const cr = Math.floor(cur / COLS);
+        const cc = cur % COLS;
+        for (const [dc, dr] of offsets) {
+          const nc = cc + dc;
+          const nr = cr + dr;
+          if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+          const ni = nr * COLS + nc;
+          if (!visited[ni] && grid[ni] === color) {
+            visited[ni] = 1;
+            queue.push(ni);
+          }
+        }
+      }
+      if (comp.length >= 4) {
+        groups.push(comp);
+        for (const idx of comp) toClear.push(idx);
+      }
+    }
+    return { toClear, groups };
+  }
+
+  function getGhostCells(state) {
+    if (!state.active) return [];
+    const cells = getCells(state.active);
+    // Compute independent landing rows per cell (sort lower row first when same column)
+    const sorted = cells.slice().sort((a, b) => b.r - a.r);
+    const colHeights = new Array(COLS).fill(ROWS);
+    for (let c = 0; c < COLS; c++) {
+      for (let r = 0; r < ROWS; r++) {
+        if (state.grid[r * COLS + c] !== 0) {
+          colHeights[c] = r;
+          break;
+        }
+      }
+    }
+    const result = [];
+    for (const cell of sorted) {
+      const targetR = colHeights[cell.c] - 1;
+      colHeights[cell.c] = targetR;
+      result.push({ c: cell.c, r: targetR, t: cell.t });
+    }
+    return result;
+  }
+
+  function lockAndResolve(state) {
+    const cells = getCells(state.active);
+    // Place lower cell first so column gravity handles stacked pieces cleanly
+    const sorted = cells.slice().sort((a, b) => b.r - a.r);
+    for (const cell of sorted) {
+      if (cell.r >= 0 && cell.r < ROWS) {
+        state.grid[cell.r * COLS + cell.c] = cell.t;
+      }
+    }
+    applyColumnGravity(state.grid);
+
+    let chain = 0;
+    let totalCleared = 0;
+    let scoreGain = 0;
+    let lastClearCells = [];
+
+    while (true) {
+      const { toClear } = findMatches(state.grid);
+      if (toClear.length === 0) break;
+      chain += 1;
+      totalCleared += toClear.length;
+      lastClearCells = toClear.slice();
+      const mult = Math.pow(2, Math.min(5, chain - 1));
+      scoreGain += toClear.length * 40 * mult;
+      for (const idx of toClear) {
+        state.grid[idx] = 0;
+      }
+      applyColumnGravity(state.grid);
+    }
+
+    // Check All Clear bonus
+    let allClear = false;
+    if (totalCleared > 0 && state.grid.every(v => v === 0)) {
+      allClear = true;
+      scoreGain += 1000;
+    }
+
+    state.piecesDropped += 1;
+    state.cleared += totalCleared;
+    state.score += scoreGain + 10;
+    state.lastChain = chain;
+    if (chain > state.maxChain) state.maxChain = chain;
+    state.level = Math.min(12, 1 + Math.floor(state.cleared / 20));
+    state.lastClearCells = lastClearCells;
+    state.dropTimer = 0;
+
+    // Spawn next pair
+    const next = { c: 2, r: 1, rot: 0, a: state.nextPair[0], b: state.nextPair[1] };
+    const drawn = drawPair(state.rngState);
+    state.rngState = drawn.rngState;
+    state.nextPair = drawn.pair;
+
+    if (!fits(state.grid, next)) {
+      state.active = null;
+      state.status = 'gameover';
+    } else {
+      state.active = next;
+    }
+
+    return { locked: true, chain, cleared: totalCleared, scoreGain, allClear, gameOver: state.status === 'gameover' };
+  }
+
+  function softDrop(state) {
+    if (state.status !== 'playing' || !state.active) return { locked: false };
+    const cand = { ...state.active, r: state.active.r + 1 };
+    if (fits(state.grid, cand)) {
+      state.active = cand;
+      return { locked: false, moved: true };
+    }
+    return lockAndResolve(state);
+  }
+
+  function hardDrop(state) {
+    if (state.status !== 'playing' || !state.active) return { locked: false };
+    while (fits(state.grid, { ...state.active, r: state.active.r + 1 })) {
+      state.active = { ...state.active, r: state.active.r + 1 };
+    }
+    return lockAndResolve(state);
+  }
+
+  function dropIntervalSec(state) {
+    if (state.mode === 'zen') return Infinity;
+    return Math.max(0.22, 0.88 - (state.level - 1) * 0.06);
+  }
+
+  function stepGravity(state, dt) {
+    if (state.status !== 'playing' || state.mode === 'zen') return { locked: false };
+    state.dropTimer += dt;
+    const interval = dropIntervalSec(state);
+    if (state.dropTimer >= interval) {
+      state.dropTimer -= interval;
+      return softDrop(state);
+    }
+    return { locked: false };
+  }
+
+  const api = {
+    COLS,
+    ROWS,
+    TYPES,
+    hashSeed,
+    todaySeed,
+    getCells,
+    getGhostCells,
+    createGame,
+    moveHorizontal,
+    rotate,
+    softDrop,
+    hardDrop,
+    stepGravity,
+    dropIntervalSec,
+    findMatches
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.TwinDropEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+(function (root) {
+  let ctx = null;
+  let muted = false;
+
+  function ensureContext() {
+    if (muted) return null;
+    const AudioCtx = root.AudioContext || root.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!ctx) {
+      try { ctx = new AudioCtx(); } catch { return null; }
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function tone(freq, duration, type = 'triangle', gainPeak = 0.05, slideTo = null) {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
+
+  const audio = {
+    isMuted: () => muted,
+    setMuted(val) {
+      muted = Boolean(val);
+      if (muted && ctx && ctx.state === 'running') {
+        try { ctx.suspend().catch(() => {}); } catch {}
+      }
+    },
+    release() {
+      if (!ctx) return;
+      const target = ctx;
+      ctx = null;
       try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
+        if (typeof target.close === 'function') target.close().catch(() => {});
+        else if (typeof target.suspend === 'function') target.suspend().catch(() => {});
       } catch {}
+    },
+    move() { tone(240, 0.035, 'triangle', 0.035); },
+    rotate() { tone(360, 0.045, 'triangle', 0.04, 440); },
+    drop() { tone(180, 0.06, 'sine', 0.05, 120); },
+    chain(count) {
+      const notes = [440, 554, 659, 880, 1046];
+      const steps = Math.min(notes.length, Math.max(1, count));
+      for (let i = 0; i < steps; i++) {
+        setTimeout(() => tone(notes[i], 0.09, 'square', 0.045), i * 65);
+      }
+    },
+    gameOver() {
+      tone(300, 0.14, 'sawtooth', 0.055, 180);
+      setTimeout(() => tone(170, 0.2, 'sawtooth', 0.055, 90), 120);
+    }
+  };
+
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('pagehide', () => audio.release());
+  }
+
+  root.TwinDropAudio = audio;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+(() => {
+  const Engine = globalThis.TwinDropEngine;
+  const AudioFx = globalThis.TwinDropAudio;
+  const el = id => document.getElementById(id);
+
+  const STORAGE = {
+    lang: 'twin-drop.language',
+    theme: 'twin-drop.theme',
+    muted: 'twin-drop.muted',
+    bestPrefix: 'twin-drop.best.',
+    recent: 'twin-drop.recent'
+  };
+
+  // --- Toast & i18n ---
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  let toastTimer = 0;
+
+  function showToast(message, durationMs = 1800) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = String(message ?? '');
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(STORAGE.lang)); } catch {}
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  function currentT() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    return { code, t: messages[code] || messages.en };
+  }
+
+  function readStore(key, fallback = '') {
+    try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; }
+  }
+  function writeStore(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch {}
+  }
+
+  let theme = readStore(STORAGE.theme, 'geo') === 'lcd' ? 'lcd' : 'geo';
+  let muted = readStore(STORAGE.muted, '0') === '1';
+  AudioFx.setMuted(muted);
+
+  function bestKey(mode, seed) {
+    return STORAGE.bestPrefix + (mode === 'daily' ? 'daily.' + seed : mode);
+  }
+  function getBest(mode, seed) {
+    return Math.max(0, parseInt(readStore(bestKey(mode, seed), '0'), 10) || 0);
+  }
+  function saveBest(mode, seed, score) {
+    if (score > getBest(mode, seed)) {
+      writeStore(bestKey(mode, seed), score);
+      return true;
+    }
+    return false;
+  }
+
+  function getRecentRuns() {
+    try {
+      const arr = JSON.parse(readStore(STORAGE.recent, '[]'));
+      return Array.isArray(arr) ? arr.slice(0, 5) : [];
+    } catch { return []; }
+  }
+  function logRun(entry) {
+    const list = getRecentRuns();
+    list.unshift(entry);
+    try { localStorage.setItem(STORAGE.recent, JSON.stringify(list.slice(0, 5))); } catch {}
+  }
+
+  // --- Boot state ---
+  const urlParams = new URLSearchParams(location.search);
+  const paramMode = ['zen', 'arcade', 'daily'].includes(urlParams.get('mode')) ? urlParams.get('mode') : 'zen';
+  const paramSeed = urlParams.get('seed') || '';
+  const paramTarget = Math.max(0, parseInt(urlParams.get('target') || '0', 10) || 0);
+
+  let state = Engine.createGame({
+    mode: paramSeed ? 'daily' : paramMode,
+    seed: paramSeed || undefined,
+    targetScore: paramTarget
+  });
+  let isNewBest = false;
+  let chainBannerText = '';
+  let chainBannerTimer = 0;
+
+  globalThis.webAppCanReload = () => state.piecesDropped === 0 || state.status === 'gameover';
+
+  function applyTheme() {
+    document.body.dataset.theme = theme;
+    el('themeToggle').textContent = theme === 'lcd' ? 'LCD' : 'GEO';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'lcd' ? '#d9dfc9' : '#f5f3ec');
+  }
+
+  function applyMuteUI() {
+    el('muteBtn').setAttribute('aria-pressed', String(muted));
+    el('iconSoundOn').hidden = muted;
+    el('iconSoundOff').hidden = !muted;
+  }
+
+  function renderRecentRuns() {
+    const { t } = currentT();
+    const listEl = el('recentList');
+    const emptyEl = el('recentEmpty');
+    const runs = getRecentRuns();
+    listEl.textContent = '';
+    emptyEl.hidden = runs.length > 0;
+    for (const r of runs) {
+      const li = document.createElement('li');
+      const left = document.createElement('span');
+      left.className = 'recent-tag';
+      left.textContent = t[r.mode] || r.mode;
+      const right = document.createElement('strong');
+      right.className = 'num';
+      right.dir = 'ltr';
+      right.textContent = `${r.score} · ×${Math.max(1, r.maxChain)}`;
+      li.append(left, right);
+      listEl.append(li);
+    }
+  }
+
+  // --- Drawing helpers (shape-coded for colorblind & LCD readability) ---
+  function getColors() {
+    if (theme === 'lcd') {
+      return {
+        bg: '#b4c096',
+        grid: 'rgba(30, 39, 27, 0.10)',
+        ghost: 'rgba(30, 39, 27, 0.22)',
+        blocks: { 1: '#1e271b', 2: '#1e271b', 3: '#1e271b', 4: '#1e271b' },
+        glyph: '#b4c096',
+        banner: '#1e271b'
+      };
+    }
+    return {
+      bg: '#1c2023',
+      grid: 'rgba(245, 243, 236, 0.08)',
+      ghost: 'rgba(245, 243, 236, 0.18)',
+      blocks: {
+        1: '#d9534f', // vermilion
+        2: '#49a078', // sage
+        3: '#d99b26', // ochre
+        4: '#5c7fa3'  // slate
+      },
+      glyph: '#1c2023',
+      banner: '#f5f3ec'
+    };
+  }
+
+  function drawBlock(c, x, y, size, type, pal, isGhost = false) {
+    const pad = Math.max(2, Math.floor(size * 0.08));
+    const bx = x + pad;
+    const by = y + pad;
+    const bs = size - pad * 2;
+    if (isGhost) {
+      c.strokeStyle = pal.ghost;
+      c.lineWidth = 2;
+      c.strokeRect(bx + 1, by + 1, bs - 2, bs - 2);
+      return;
+    }
+    c.fillStyle = pal.blocks[type] || pal.blocks[1];
+    c.fillRect(bx, by, bs, bs);
+
+    // Distinct minimalist geometric inner glyph per type (accessible in monochrome LCD too)
+    c.strokeStyle = pal.glyph;
+    c.fillStyle = pal.glyph;
+    c.lineWidth = Math.max(2, Math.floor(bs * 0.1));
+    const cx = bx + bs / 2;
+    const cy = by + bs / 2;
+    const r = bs * 0.22;
+    if (type === 1) {
+      // Solid dot
+      c.beginPath();
+      c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.fill();
+    } else if (type === 2) {
+      // Diagonal slash
+      c.beginPath();
+      c.moveTo(bx + bs * 0.24, by + bs * 0.76);
+      c.lineTo(bx + bs * 0.76, by + bs * 0.24);
+      c.stroke();
+    } else if (type === 3) {
+      // Hollow ring
+      c.beginPath();
+      c.arc(cx, cy, r * 1.15, 0, Math.PI * 2);
+      c.stroke();
+    } else {
+      // Cross mark
+      c.beginPath();
+      c.moveTo(cx - r, cy);
+      c.lineTo(cx + r, cy);
+      c.moveTo(cx, cy - r);
+      c.lineTo(cx, cy + r);
+      c.stroke();
+    }
+  }
+
+  function renderNextPreview(canvasEl) {
+    if (!canvasEl) return;
+    const c = canvasEl.getContext('2d');
+    const pal = getColors();
+    c.fillStyle = pal.bg;
+    c.fillRect(0, 0, canvasEl.width, canvasEl.height);
+    const sz = Math.min(canvasEl.height, Math.floor(canvasEl.width / 2));
+    const ox = Math.floor((canvasEl.width - sz * 2) / 2);
+    const oy = Math.floor((canvasEl.height - sz) / 2);
+    drawBlock(c, ox, oy, sz, state.nextPair[0], pal);
+    drawBlock(c, ox + sz, oy, sz, state.nextPair[1], pal);
+  }
+
+  const canvas = el('board');
+  const ctx = canvas.getContext('2d');
+
+  function renderBoard() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const cellSize = w / Engine.COLS;
+    const pal = getColors();
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle grid lines
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    for (let col = 1; col < Engine.COLS; col++) {
+      ctx.beginPath();
+      ctx.moveTo(col * cellSize, 0);
+      ctx.lineTo(col * cellSize, h);
+      ctx.stroke();
+    }
+    for (let row = 1; row < Engine.ROWS; row++) {
+      ctx.beginPath();
+      ctx.moveTo(0, row * cellSize);
+      ctx.lineTo(w, row * cellSize);
+      ctx.stroke();
+    }
+
+    // Settled grid
+    for (let r = 0; r < Engine.ROWS; r++) {
+      for (let c = 0; c < Engine.COLS; c++) {
+        const v = state.grid[r * Engine.COLS + c];
+        if (v > 0) drawBlock(ctx, c * cellSize, r * cellSize, cellSize, v, pal);
+      }
+    }
+
+    // Ghost landing preview + active pair
+    if (state.active) {
+      const ghosts = Engine.getGhostCells(state);
+      for (const g of ghosts) {
+        if (g.r >= 0) drawBlock(ctx, g.c * cellSize, g.r * cellSize, cellSize, g.t, pal, true);
+      }
+      const actives = Engine.getCells(state.active);
+      for (const a of actives) {
+        if (a.r >= 0) drawBlock(ctx, a.c * cellSize, a.r * cellSize, cellSize, a.t, pal);
+      }
+    }
+
+    // Floating chain indicator
+    if (chainBannerTimer > 0 && chainBannerText) {
+      ctx.fillStyle = pal.banner;
+      ctx.font = '800 22px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(chainBannerText, w / 2, h * 0.36);
+    }
+
+    renderNextPreview(el('nextCanvas'));
+    renderNextPreview(el('mNextCanvas'));
+  }
+
+  function syncUI() {
+    const { t } = currentT();
+    const best = Math.max(state.score, getBest(state.mode, state.seed));
+
+    el('scoreVal').textContent = String(state.score);
+    el('bestVal').textContent = String(best);
+    el('chainVal').textContent = `×${Math.max(1, state.maxChain)}`;
+    el('levelBadge').textContent = `LV ${state.level}`;
+
+    el('mScoreVal').textContent = String(state.score);
+    el('mBestVal').textContent = String(best);
+
+    for (const [id, m] of [['modeZen', 'zen'], ['modeArcade', 'arcade'], ['modeDaily', 'daily']]) {
+      const active = state.mode === m;
+      el(id).classList.toggle('active', active);
+      el(id).setAttribute('aria-pressed', String(active));
+    }
+    el('seedTag').textContent = state.seed;
+
+    const banner = el('challengeBanner');
+    if (state.targetScore > 0) {
+      banner.hidden = false;
+      el('challengeTargetVal').textContent = String(state.targetScore);
+    } else {
+      banner.hidden = true;
+    }
+
+    const pauseDisabled = state.mode === 'zen' || state.status === 'gameover';
+    el('pauseBtn').disabled = pauseDisabled;
+    el('pauseBtn').textContent = state.status === 'paused' ? t.resume : t.pause;
+    el('mPauseBtn').disabled = pauseDisabled;
+
+    const overlay = el('stageOverlay');
+    overlay.hidden = state.status === 'playing';
+    el('panelPaused').hidden = state.status !== 'paused';
+    el('panelGameOver').hidden = state.status !== 'gameover';
+
+    if (state.status === 'gameover') {
+      el('newBestBadge').hidden = !isNewBest;
+      el('finalScoreVal').textContent = String(state.score);
+      el('finalChainVal').textContent = `×${Math.max(1, state.maxChain)}`;
+      el('finalClearedVal').textContent = String(state.cleared);
+      el('finalLevelVal').textContent = String(state.level);
+      const out = el('targetOutcome');
+      if (state.targetScore > 0) {
+        out.hidden = false;
+        out.textContent = state.score >= state.targetScore
+          ? (t.targetBeaten || 'Target beaten!')
+          : (t.targetMissed || 'Below target — try again');
+      } else {
+        out.hidden = true;
+      }
+    }
+    renderBoard();
+  }
+
+  function translate() {
+    const { code, t } = currentT();
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appTitle || 'Twin Drop';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) {
+      if (el(id) && t[id]) el(id).setAttribute('aria-label', t[id]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+    }
+    const moreApps = el('moreApps');
+    if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'twin-drop', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    renderRecentRuns();
+    syncUI();
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(STORAGE.lang, choice);
+      else localStorage.removeItem(STORAGE.lang);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  function onLockedResult(res) {
+    if (!res || !res.locked) return;
+    if (res.chain > 0) {
+      AudioFx.chain(res.chain);
+      chainBannerText = res.allClear ? 'ALL CLEAR!' : `CHAIN ×${res.chain}`;
+      chainBannerTimer = 0.85;
+    } else {
+      AudioFx.drop();
+    }
+    if (state.score > getBest(state.mode, state.seed)) {
+      isNewBest = saveBest(state.mode, state.seed, state.score) || isNewBest;
+    }
+    if (res.gameOver) {
+      AudioFx.gameOver();
+      logRun({ mode: state.mode, score: state.score, maxChain: state.maxChain, seed: state.seed });
+      renderRecentRuns();
+    }
+    syncUI();
+  }
+
+  function handleRestart(modeOverride = null) {
+    const mode = modeOverride || state.mode;
+    const seed = mode === 'daily' ? (paramSeed || Engine.todaySeed()) : undefined;
+    isNewBest = false;
+    chainBannerTimer = 0;
+    state = Engine.createGame({ mode, seed, targetScore: mode === 'daily' ? paramTarget : 0 });
+    syncUI();
+  }
+
+  function handlePauseToggle() {
+    if (state.mode === 'zen' || state.status === 'gameover') return;
+    state.status = state.status === 'paused' ? 'playing' : 'paused';
+    syncUI();
+  }
+
+  async function handleShare() {
+    const { t } = currentT();
+    const displayScore = state.score > 0 ? state.score : getBest(state.mode, state.seed);
+    let url = '';
+    if (/^https?:$/.test(location.protocol)) {
+      const u = new URL(location.origin + location.pathname);
+      u.searchParams.set('mode', 'daily');
+      u.searchParams.set('seed', state.mode === 'daily' ? state.seed : Engine.todaySeed());
+      if (displayScore > 0) u.searchParams.set('target', String(displayScore));
+      url = u.toString();
+    }
+    const title = t.appTitle || 'Twin Drop';
+    const text = displayScore > 0
+      ? `${title} (${t[state.mode] || state.mode}) — ${t.score}: ${displayScore} · ${t.maxChain}: ×${Math.max(1, state.maxChain)}`
+      : `${title} — ${t.ruleChain}`;
+    const summary = url ? `${text}\n${url}` : text;
+
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share(url ? { title, text, url } : { title, text }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try { await navigator.clipboard.writeText(summary); showToast(t.shareCopied); return; } catch {}
     }
     try {
       const area = document.createElement('textarea');
@@ -914,20 +2614,95 @@ if (shareBtn) {
       const ok = document.execCommand('copy');
       area.remove();
       showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
-  };
-}
-translate();
+    } catch { showToast(t.shareFailed); }
+  }
 
-// Replace this demo with the actual tool.
-let count = 0;
-globalThis.webAppCanReload = () => count === 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+  // --- Wire Controls ---
+  el('help').onclick = () => {
+    if (state.mode !== 'zen' && state.status === 'playing') { state.status = 'paused'; syncUI(); }
+    dialog.showModal();
+  };
+  el('themeToggle').onclick = () => { theme = theme === 'geo' ? 'lcd' : 'geo'; writeStore(STORAGE.theme, theme); applyTheme(); renderBoard(); };
+  el('muteBtn').onclick = () => { muted = !muted; AudioFx.setMuted(muted); writeStore(STORAGE.muted, muted ? '1' : '0'); applyMuteUI(); };
+  el('modeZen').onclick = () => handleRestart('zen');
+  el('modeArcade').onclick = () => handleRestart('arcade');
+  el('modeDaily').onclick = () => handleRestart('daily');
+  el('pauseBtn').onclick = () => handlePauseToggle();
+  el('mPauseBtn').onclick = () => handlePauseToggle();
+  el('resumeBtn').onclick = () => handlePauseToggle();
+  el('restartBtn').onclick = () => handleRestart();
+  el('overlayRestartBtn').onclick = () => handleRestart();
+  el('retryBtn').onclick = () => handleRestart();
+  el('share').onclick = () => handleShare();
+  el('overlayShareBtn').onclick = () => handleShare();
+
+  el('btnLeft').onclick = () => { if (Engine.moveHorizontal(state, -1)) { AudioFx.move(); renderBoard(); } };
+  el('btnRight').onclick = () => { if (Engine.moveHorizontal(state, 1)) { AudioFx.move(); renderBoard(); } };
+  el('btnRotate').onclick = () => { if (Engine.rotate(state, 1)) { AudioFx.rotate(); renderBoard(); } };
+  el('btnDrop').onclick = () => { onLockedResult(Engine.hardDrop(state)); };
+
+  // Canvas swipe/tap controls
+  let pStartX = null;
+  let pStartY = null;
+  canvas.addEventListener('pointerdown', e => { pStartX = e.clientX; pStartY = e.clientY; });
+  canvas.addEventListener('pointerup', e => {
+    if (pStartX === null || pStartY === null || state.status !== 'playing') return;
+    const dx = e.clientX - pStartX;
+    const dy = e.clientY - pStartY;
+    pStartX = null; pStartY = null;
+    if (Math.hypot(dx, dy) < 16) {
+      if (Engine.rotate(state, 1)) { AudioFx.rotate(); renderBoard(); }
+      return;
+    }
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (Engine.moveHorizontal(state, dx > 0 ? 1 : -1)) { AudioFx.move(); renderBoard(); }
+    } else if (dy > 28) {
+      onLockedResult(Engine.hardDrop(state));
+    }
+  });
+
+  window.addEventListener('keydown', e => {
+    if (dialog.open) return;
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); if (Engine.moveHorizontal(state, -1)) { AudioFx.move(); renderBoard(); } }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); if (Engine.moveHorizontal(state, 1)) { AudioFx.move(); renderBoard(); } }
+    else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'x' || e.key === 'X') { e.preventDefault(); if (Engine.rotate(state, 1)) { AudioFx.rotate(); renderBoard(); } }
+    else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); const r = Engine.softDrop(state); if (r.locked) onLockedResult(r); else if (r.moved) renderBoard(); }
+    else if (e.key === ' ') { e.preventDefault(); if (state.status === 'gameover') handleRestart(); else onLockedResult(Engine.hardDrop(state)); }
+    else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { e.preventDefault(); handlePauseToggle(); }
+    else if (e.key === 'm' || e.key === 'M') { el('muteBtn').click(); }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.mode !== 'zen' && state.status === 'playing') { state.status = 'paused'; syncUI(); }
+  });
+
+  // Main loop for Arcade/Daily gravity & chain banner fade
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.1, Math.max(0, (now - lastTs) / 1000));
+    lastTs = now;
+    let dirty = false;
+    if (chainBannerTimer > 0) {
+      chainBannerTimer = Math.max(0, chainBannerTimer - dt);
+      dirty = true;
+    }
+    const res = Engine.stepGravity(state, dt);
+    if (res.locked) {
+      onLockedResult(res);
+      dirty = true;
+    } else if (res.moved) {
+      dirty = true;
+    }
+    if (dirty) renderBoard();
+    requestAnimationFrame(tick);
+  }
+
+  applyTheme();
+  applyMuteUI();
+  translate();
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>

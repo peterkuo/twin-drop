@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="twin-drop — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Twin Drop — a minimalist falling-pair chain puzzle with Zen, Arcade, and Daily modes.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="twin-drop">
-  <meta property="og:description" content="twin-drop — a simple offline counter for phones, tablets and desktops.">
-  <title>twin-drop</title>
+  <meta property="og:title" content="Twin Drop">
+  <meta property="og:description" content="Rotate falling pairs, stack under gravity, and trigger 4+ color chain clears. Minimalist, offline-ready.">
+  <title>Twin Drop</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,28 +17,171 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./audio.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
   <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
-<body>
-  <main>
-    <header>
-      <strong dir="ltr">twin-drop</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+<body data-theme="geo">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">Twin Drop</strong>
+        <span class="meta-line" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" type="button" class="pill-btn" aria-label="Switch visual theme">GEO</button>
+        <button id="muteBtn" type="button" class="icon-btn" aria-label="Toggle sound" aria-pressed="false">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
-  </main>
+
+    <main class="workspace">
+      <section class="stage-col" aria-label="Game board">
+        <div class="mobile-hud" aria-live="off">
+          <div class="mh-item">
+            <span class="mh-label" data-text="score">Score</span>
+            <output id="mScoreVal" class="num" dir="ltr">0</output>
+          </div>
+          <div class="mh-item">
+            <span class="mh-label" data-text="best">Best</span>
+            <output id="mBestVal" class="num" dir="ltr">0</output>
+          </div>
+          <div class="mh-next">
+            <span class="mh-label" data-text="nextPair">Next</span>
+            <canvas id="mNextCanvas" width="44" height="22" aria-label="Next pair"></canvas>
+          </div>
+          <button id="mPauseBtn" type="button" class="mh-pause" aria-label="Pause">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"></line>
+              <line x1="15" y1="5" x2="15" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="board" width="300" height="600" role="img" aria-label="Twin Drop 6 by 12 grid"></canvas>
+
+          <div id="stageOverlay" class="stage-overlay" hidden>
+            <div id="panelPaused" class="overlay-card" hidden>
+              <h2 class="overlay-title" data-text="paused">Paused</h2>
+              <div class="overlay-actions">
+                <button id="resumeBtn" type="button" class="primary-btn" data-text="resume">Resume</button>
+                <button id="overlayRestartBtn" type="button" class="secondary-btn" data-text="restart">Restart</button>
+              </div>
+            </div>
+
+            <div id="panelGameOver" class="overlay-card" hidden>
+              <span id="newBestBadge" class="badge-new" data-text="newBest" hidden>New Best</span>
+              <h2 class="overlay-title" data-text="gameOver">Stack Full</h2>
+              <output id="finalScoreVal" class="final-score num" dir="ltr">0</output>
+              <div class="final-stats">
+                <div><span data-text="maxChain">Max Chain</span><strong id="finalChainVal" class="num" dir="ltr">×1</strong></div>
+                <div><span data-text="cleared">Cleared</span><strong id="finalClearedVal" class="num" dir="ltr">0</strong></div>
+                <div><span data-text="level">Level</span><strong id="finalLevelVal" class="num" dir="ltr">1</strong></div>
+              </div>
+              <p id="targetOutcome" class="target-outcome" hidden></p>
+              <div class="overlay-actions">
+                <button id="retryBtn" type="button" class="primary-btn" data-text="playAgain">Play Again</button>
+                <button id="overlayShareBtn" type="button" class="secondary-btn" data-text="shareChallenge">Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-controls" dir="ltr">
+          <button id="btnLeft" type="button" class="pad-btn" aria-label="Move Left">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button id="btnRotate" type="button" class="pad-btn" aria-label="Rotate">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          </button>
+          <button id="btnDrop" type="button" class="pad-btn pad-accent" aria-label="Drop">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline><line x1="6" y1="19" x2="18" y2="19"></line></svg>
+          </button>
+          <button id="btnRight" type="button" class="pad-btn" aria-label="Move Right">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Stats and controls">
+        <div class="card mode-card">
+          <div class="seg-group" role="group" aria-label="Game mode">
+            <button id="modeZen" type="button" class="seg-btn active" aria-pressed="true" data-text="zen">Zen</button>
+            <button id="modeArcade" type="button" class="seg-btn" aria-pressed="false" data-text="arcade">Arcade</button>
+            <button id="modeDaily" type="button" class="seg-btn" aria-pressed="false" data-text="daily">Daily</button>
+          </div>
+          <div class="seed-row">
+            <span class="seed-label" data-text="seed">Seed</span>
+            <code id="seedTag" class="num" dir="ltr">-</code>
+          </div>
+          <div id="challengeBanner" class="challenge-banner" hidden>
+            <span data-text="challengeTarget">Target</span>
+            <strong id="challengeTargetVal" class="num" dir="ltr">0</strong>
+          </div>
+        </div>
+
+        <div class="card telemetry-card">
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <span class="stat-label" data-text="score">Score</span>
+              <output id="scoreVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="best">Best</span>
+              <output id="bestVal" class="stat-num num" dir="ltr">0</output>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="nextPair">Next Pair</span>
+              <canvas id="nextCanvas" width="76" height="36" aria-label="Next pair preview"></canvas>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-text="maxChain">Chain</span>
+              <div class="chain-line">
+                <output id="chainVal" class="stat-sub num" dir="ltr">×1</output>
+                <span id="levelBadge" class="level-pill num" dir="ltr">LV 1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card action-card">
+          <div class="action-row">
+            <button id="pauseBtn" type="button" class="secondary-btn" data-text="pause">Pause</button>
+            <button id="restartBtn" type="button" class="secondary-btn" data-text="restart">Restart</button>
+          </div>
+          <button id="share" type="button" class="share-btn" data-text="shareChallenge">Share</button>
+        </div>
+
+        <div class="card history-card">
+          <div class="history-head">
+            <span data-text="recentRuns">Recent Runs</span>
+          </div>
+          <ul id="recentList" class="recent-list"></ul>
+          <p id="recentEmpty" class="recent-empty" data-text="noRunsYet">Complete a run to log local history.</p>
+          <p class="desk-keys" data-text="deskKeys">← → Move · ↑ Rotate · ↓ Soft · Space Drop · P Pause</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
@@ -46,7 +189,14 @@
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <div class="how-to">
+      <h3 data-text="howToTitle">How to play</h3>
+      <ul>
+        <li data-text="ruleMove">Move and rotate each falling pair; both halves drop independently under gravity.</li>
+        <li data-text="ruleChain">Connect 4 or more matching blocks orthogonally to clear them and trigger gravity chains (×2, ×4, ×8…).</li>
+        <li data-text="ruleModes">Zen mode has no timer; Arcade and Daily modes speed up as you clear blocks.</li>
+      </ul>
+    </div>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
