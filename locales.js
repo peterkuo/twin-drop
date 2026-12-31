@@ -35,7 +35,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -71,7 +72,8 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -107,7 +109,8 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -143,7 +146,8 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -179,7 +183,8 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -215,7 +220,8 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -251,7 +257,8 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -287,7 +294,8 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -323,7 +331,8 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -359,7 +368,8 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -395,7 +405,8 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -431,7 +442,8 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -467,7 +479,8 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -503,7 +516,8 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -539,7 +553,8 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -575,7 +590,8 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -611,7 +627,8 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -647,7 +664,8 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
@@ -681,7 +699,8 @@ const gameMessages = {
     "ruleChain": "Connect 4 or more matching blocks orthogonally to clear them and trigger gravity chains (×2, ×4, ×8…).",
     "ruleModes": "Zen mode has no timer; Arcade and Daily modes speed up as you clear blocks.",
     "targetBeaten": "Target beaten!",
-    "targetMissed": "Below target — try again"
+    "targetMissed": "Below target — try again",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "appTitle": "雙生方塊",
@@ -712,7 +731,8 @@ const gameMessages = {
     "ruleChain": "上下左右相連 4 格以上同色同符號即消除，並觸發重力坍落連鎖（×2、×4、×8…）。",
     "ruleModes": "休閒模式無倒數可慢慢佈局；街機與每日模式會隨消除量逐步加速。",
     "targetBeaten": "成功超越挑戰目標！",
-    "targetMissed": "未達挑戰目標，再試一次"
+    "targetMissed": "未達挑戰目標，再試一次",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "appTitle": "双生方块",
@@ -743,7 +763,8 @@ const gameMessages = {
     "ruleChain": "4 格以上同色相连接即消除，并触发重力连锁（×2、×4、×8…）。",
     "ruleModes": "休闲模式无倒计时；街机与每日模式会随消除数逐步加速。",
     "targetBeaten": "已超越挑战目标！",
-    "targetMissed": "未达挑战目标，再试一次"
+    "targetMissed": "未达挑战目标，再试一次",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "appTitle": "ツインドロップ",
@@ -774,7 +795,8 @@ const gameMessages = {
     "ruleChain": "同じブロックが上下左右に4つ以上繋がると消去し、連鎖倍率（×2, ×4, ×8…）が発生します。",
     "ruleModes": "禅モードは時間制限なし。アーケードとデイリーは消去数で加速します。",
     "targetBeaten": "目標達成！",
-    "targetMissed": "目標未達 — もう一度挑戦"
+    "targetMissed": "目標未達 — もう一度挑戦",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "appTitle": "트윈 드롭",
@@ -805,7 +827,8 @@ const gameMessages = {
     "ruleChain": "같은 블록 4개 이상을 상하좌우로 연결해 제거하고 연쇄(×2, ×4, ×8…)를 노리세요.",
     "ruleModes": "여유 모드는 시간 제한이 없으며 아케이드/데일리는 점점 빨라집니다.",
     "targetBeaten": "목표 달성!",
-    "targetMissed": "목표 미달 — 다시 도전하세요"
+    "targetMissed": "목표 미달 — 다시 도전하세요",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "appTitle": "Twin Drop",
@@ -836,7 +859,8 @@ const gameMessages = {
     "ruleChain": "Conecta 4 o más bloques iguales para eliminarlos y encadenar multiplicadores.",
     "ruleModes": "Zen no tiene reloj; Arcade y Diario aceleran al limpiar bloques.",
     "targetBeaten": "¡Objetivo superado!",
-    "targetMissed": "Por debajo del objetivo — inténtalo de nuevo"
+    "targetMissed": "Por debajo del objetivo — inténtalo de nuevo",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "appTitle": "Twin Drop",
@@ -867,7 +891,8 @@ const gameMessages = {
     "ruleChain": "Conecte 4 ou mais blocos iguais para eliminar e gerar cadeias (×2, ×4, ×8…).",
     "ruleModes": "Zen não tem tempo; Arcade e Diário aceleram conforme você limpa.",
     "targetBeaten": "Meta superada!",
-    "targetMissed": "Abaixo da meta — tente novamente"
+    "targetMissed": "Abaixo da meta — tente novamente",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "appTitle": "Twin Drop",
@@ -898,7 +923,8 @@ const gameMessages = {
     "ruleChain": "Reliez 4 blocs identiques ou plus pour les effacer et enchaîner les combos.",
     "ruleModes": "Le mode Zen est sans chrono ; Arcade et Quotidien accélèrent.",
     "targetBeaten": "Objectif battu !",
-    "targetMissed": "Sous l’objectif — réessayez"
+    "targetMissed": "Sous l’objectif — réessayez",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "appTitle": "Twin Drop",
@@ -929,7 +955,8 @@ const gameMessages = {
     "ruleChain": "Verbinde 4 oder mehr gleiche Blöcke für Kettenreaktionen (×2, ×4, ×8…).",
     "ruleModes": "Zen ohne Zeitdruck; Arcade und Täglich werden schneller.",
     "targetBeaten": "Ziel geschlagen!",
-    "targetMissed": "Unter dem Ziel — nochmal versuchen"
+    "targetMissed": "Unter dem Ziel — nochmal versuchen",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "appTitle": "Twin Drop",
@@ -960,7 +987,8 @@ const gameMessages = {
     "ruleChain": "Collega 4 o più blocchi uguali per eliminarli e creare catene (×2, ×4, ×8…).",
     "ruleModes": "Zen senza timer; Arcade e Giornaliero accelerano.",
     "targetBeaten": "Obiettivo superato!",
-    "targetMissed": "Sotto l’obiettivo — riprova"
+    "targetMissed": "Sotto l’obiettivo — riprova",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "appTitle": "Twin Drop",
@@ -991,7 +1019,8 @@ const gameMessages = {
     "ruleChain": "Соедините 4+ одинаковых блока для очистки и цепных реакций (×2, ×4, ×8…).",
     "ruleModes": "Дзен без таймера; Аркада и Дневной ускоряются.",
     "targetBeaten": "Цель побита!",
-    "targetMissed": "Ниже цели — попробуйте ещё"
+    "targetMissed": "Ниже цели — попробуйте ещё",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "appTitle": "Twin Drop",
@@ -1022,7 +1051,8 @@ const gameMessages = {
     "ruleChain": "4 veya daha fazla eş bloğu birleştirip zincirleme temizlik yap (×2, ×4, ×8…).",
     "ruleModes": "Zen süresizdir; Arcade ve Günlük mod giderek hızlanır.",
     "targetBeaten": "Hedef geçildi!",
-    "targetMissed": "Hedefin altında — tekrar dene"
+    "targetMissed": "Hedefin altında — tekrar dene",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "appTitle": "Twin Drop",
@@ -1053,7 +1083,8 @@ const gameMessages = {
     "ruleChain": "صل 4 مربعات متطابقة أو أكثر لإزالتها وإطلاق سلاسل مضاعفة.",
     "ruleModes": "الوضع الهادئ بلا مؤقت؛ الأركيد واليومي يتسارعان.",
     "targetBeaten": "تم تجاوز الهدف!",
-    "targetMissed": "أقل من الهدف — حاول مجددًا"
+    "targetMissed": "أقل من الهدف — حاول مجددًا",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "appTitle": "Twin Drop",
@@ -1084,7 +1115,8 @@ const gameMessages = {
     "ruleChain": "4 या अधिक समान ब्लॉक जोड़कर हटाएं और चेन बोनस (×2, ×4, ×8…) पाएं।",
     "ruleModes": "ज़ेन में टाइमर नहीं है; आर्केड और दैनिक धीरे-धीरे तेज़ होते हैं।",
     "targetBeaten": "लक्ष्य पार हुआ!",
-    "targetMissed": "लक्ष्य से कम — फिर प्रयास करें"
+    "targetMissed": "लक्ष्य से कम — फिर प्रयास करें",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "appTitle": "Twin Drop",
@@ -1115,7 +1147,8 @@ const gameMessages = {
     "ruleChain": "৪ বা তার বেশি একই ব্লক মিলিয়ে সাফ করুন এবং চেইন বোনাস পান।",
     "ruleModes": "জেন মোডে টাইমার নেই; আর্কেড ও দৈনিক ধীরে ধীরে দ্রুত হয়।",
     "targetBeaten": "লক্ষ্য অতিক্রম!",
-    "targetMissed": "লক্ষ্যের নিচে — আবার চেষ্টা করুন"
+    "targetMissed": "লক্ষ্যের নিচে — আবার চেষ্টা করুন",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "appTitle": "Twin Drop",
@@ -1146,7 +1179,8 @@ const gameMessages = {
     "ruleChain": "Hubungkan 4+ blok sama untuk menghapus dan memicu reaksi berantai (×2, ×4, ×8…).",
     "ruleModes": "Mode Zen tanpa waktu; Arkade dan Harian makin cepat seiring level.",
     "targetBeaten": "Target terlampaui!",
-    "targetMissed": "Belum mencapai target — coba lagi"
+    "targetMissed": "Belum mencapai target — coba lagi",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "appTitle": "Twin Drop",
@@ -1177,7 +1211,8 @@ const gameMessages = {
     "ruleChain": "Nối từ 4 khối giống nhau trở lên để xóa và kích hoạt chuỗi nhân điểm.",
     "ruleModes": "Chế độ Thư giãn không giới hạn thời gian; Arcade và Hằng ngày tăng tốc dần.",
     "targetBeaten": "Đã vượt mục tiêu!",
-    "targetMissed": "Chưa đạt mục tiêu — thử lại"
+    "targetMissed": "Chưa đạt mục tiêu — thử lại",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "appTitle": "Twin Drop",
@@ -1208,7 +1243,8 @@ const gameMessages = {
     "ruleChain": "เชื่อมบล็อกสีเดียวกัน 4 ชิ้นขึ้นไปเพื่อลบและสร้างคอมโบต่อเนื่อง (×2, ×4, ×8…)",
     "ruleModes": "โหมดเซนไม่จับเวลา ส่วนอาร์เคดและรายวันจะเร็วขึ้นตามระดับ",
     "targetBeaten": "ทำลายเป้าหมายแล้ว!",
-    "targetMissed": "ยังไม่ถึงเป้าหมาย — ลองอีกครั้ง"
+    "targetMissed": "ยังไม่ถึงเป้าหมาย — ลองอีกครั้ง",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
