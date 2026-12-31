@@ -540,3 +540,37 @@
   translate();
   requestAnimationFrame(tick);
 })();
+
+;(function () {
+  const fsBtn = document.getElementById('fullscreenBtn');
+  const fsExitBtn = document.getElementById('fsExitBtn');
+  const fsTarget = document.querySelector('.play-col, .stage-col, main');
+  if (!fsBtn || !fsTarget) return;
+  if (!document.fullscreenEnabled) {
+    fsBtn.hidden = true;
+    return;
+  }
+  function toggleFs() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(function () {});
+    } else {
+      fsTarget.requestFullscreen().catch(function () {});
+    }
+  }
+  function syncFs() {
+    const isFs = !!document.fullscreenElement;
+    if (fsExitBtn) fsExitBtn.hidden = !isFs;
+  }
+  fsBtn.addEventListener('click', toggleFs);
+  if (fsExitBtn) fsExitBtn.addEventListener('click', toggleFs);
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (e.key && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      toggleFs();
+    }
+  });
+})();

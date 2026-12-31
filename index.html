@@ -46,12 +46,14 @@
             <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
         </button>
+        <button id="fullscreenBtn" type="button" class="icon-btn" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
         <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
     <main class="workspace">
       <section class="stage-col" aria-label="Game board">
+        <button id="fsExitBtn" type="button" class="fs-exit-btn" hidden>✕</button>
         <div class="mobile-hud" aria-live="off">
           <div class="mh-item">
             <span class="mh-label" data-text="score">Score</span>
