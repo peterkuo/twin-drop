@@ -585,6 +585,40 @@
     try {
       if (navigator.share) { await navigator.share({ title, url: u }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+    try { await navigator.clipboard.writeText(u); } catch { const ta = document.createElement('textarea'); ta.value = u; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} document.body.removeChild(ta); }
+  });
+})();
+
+/* Retro Encyclopedia Fullscreen Max-Fill Fit v2 */
+;(function () {
+  function fitFsCanvas() {
+    const fsEl = document.fullscreenElement;
+    const all = document.querySelectorAll('canvas:not(#contactSheet)');
+    if (!fsEl) {
+      all.forEach(function (cv) {
+        cv.style.removeProperty('width');
+        cv.style.removeProperty('height');
+      });
+      return;
+    }
+    const cv = fsEl.querySelector('canvas:not(#contactSheet)');
+    if (!cv) return;
+    const wrap = cv.parentElement || fsEl;
+    const availW = Math.max(100, wrap.clientWidth);
+    const availH = Math.max(100, wrap.clientHeight);
+    const cw = cv.width || 480;
+    const ch = cv.height || 320;
+    const scale = Math.min(availW / cw, availH / ch);
+    cv.style.setProperty('width', Math.floor(cw * scale) + 'px', 'important');
+    cv.style.setProperty('height', Math.floor(ch * scale) + 'px', 'important');
+  }
+  function scheduleFit() {
+    fitFsCanvas();
+    requestAnimationFrame(fitFsCanvas);
+    setTimeout(fitFsCanvas, 120);
+  }
+  document.addEventListener('fullscreenchange', scheduleFit);
+  window.addEventListener('resize', function () {
+    if (document.fullscreenElement) fitFsCanvas();
   });
 })();

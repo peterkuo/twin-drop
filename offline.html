@@ -365,6 +365,68 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 520px) {
   #fullscreenBtn { display: none !important; }
 }
+
+/* Retro Encyclopedia Desktop Fullscreen Max-Fill v2 */
+:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 6px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: var(--bg, #0b1020) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+:fullscreen .mobile-hud,
+:fullscreen .mobile-bar,
+:fullscreen .touch-controls,
+:fullscreen .dpad-bar,
+:fullscreen .key-hint {
+  display: none !important;
+}
+:fullscreen .hud-bar {
+  width: 100% !important;
+  max-width: 960px !important;
+  padding-right: 48px !important;
+  flex: 0 0 auto !important;
+}
+:fullscreen .stage-wrap,
+:fullscreen .canvas-wrap,
+:fullscreen .board-wrap,
+:fullscreen .playfield,
+:fullscreen .game-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+:fullscreen canvas:not(#contactSheet) {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 6px !important;
+}
 </style>
 </head>
 <body data-theme="geo">
@@ -2838,7 +2900,41 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     try {
       if (navigator.share) { await navigator.share({ title, url: u }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+    try { await navigator.clipboard.writeText(u); } catch { const ta = document.createElement('textarea'); ta.value = u; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} document.body.removeChild(ta); }
+  });
+})();
+
+/* Retro Encyclopedia Fullscreen Max-Fill Fit v2 */
+;(function () {
+  function fitFsCanvas() {
+    const fsEl = document.fullscreenElement;
+    const all = document.querySelectorAll('canvas:not(#contactSheet)');
+    if (!fsEl) {
+      all.forEach(function (cv) {
+        cv.style.removeProperty('width');
+        cv.style.removeProperty('height');
+      });
+      return;
+    }
+    const cv = fsEl.querySelector('canvas:not(#contactSheet)');
+    if (!cv) return;
+    const wrap = cv.parentElement || fsEl;
+    const availW = Math.max(100, wrap.clientWidth);
+    const availH = Math.max(100, wrap.clientHeight);
+    const cw = cv.width || 480;
+    const ch = cv.height || 320;
+    const scale = Math.min(availW / cw, availH / ch);
+    cv.style.setProperty('width', Math.floor(cw * scale) + 'px', 'important');
+    cv.style.setProperty('height', Math.floor(ch * scale) + 'px', 'important');
+  }
+  function scheduleFit() {
+    fitFsCanvas();
+    requestAnimationFrame(fitFsCanvas);
+    setTimeout(fitFsCanvas, 120);
+  }
+  document.addEventListener('fullscreenchange', scheduleFit);
+  window.addEventListener('resize', function () {
+    if (document.fullscreenElement) fitFsCanvas();
   });
 })();
 </script>

@@ -351,3 +351,65 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 520px) {
   #fullscreenBtn { display: none !important; }
 }
+
+/* Retro Encyclopedia Desktop Fullscreen Max-Fill v2 */
+:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 6px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: var(--bg, #0b1020) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+:fullscreen .mobile-hud,
+:fullscreen .mobile-bar,
+:fullscreen .touch-controls,
+:fullscreen .dpad-bar,
+:fullscreen .key-hint {
+  display: none !important;
+}
+:fullscreen .hud-bar {
+  width: 100% !important;
+  max-width: 960px !important;
+  padding-right: 48px !important;
+  flex: 0 0 auto !important;
+}
+:fullscreen .stage-wrap,
+:fullscreen .canvas-wrap,
+:fullscreen .board-wrap,
+:fullscreen .playfield,
+:fullscreen .game-wrap {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+:fullscreen canvas:not(#contactSheet) {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 6px !important;
+}
